@@ -100,26 +100,24 @@ default = {
     #                       "ave_ts_val_peso",
     #                       "std_pr_ano_n30e", "std_pr_ano_n34e", "std_pr_ano_n40e",
     #                       "std_ts_ano_n30e", "std_ts_ano_n34e", "std_ts_ano_n40e"],
-    "data_diagnostics1": ["ave_ts_val_glob", "ave_ts_val_tron", "std_ts_ano_n30e", "std_ts_ano_n34e"],
+    "data_diagnostics1": ["ave_ts_val_glob", "ave_ts_val_tron", "std_ts_ano_n34e"],
     # "data_diagnostics1": ["fbk_ts_n30e_to_hf_n30e", "fbk_ts_n34e_to_hf_n34e", "fbk_ts_n34e_to_tx_n40e",
     #                       "ske_ts_ano_n30e", "ske_ts_ano_n34e"],
     "data_diagnostics2": [],
     # "data_diagnostics2": ["ave_pr_val", "ave_sst_val"],
     # list of epoch lengths: list[str]
-    # "data_epoch_lengths": ["030_year_epoch", "050_year_epoch"],
-    "data_epoch_lengths": ["030_year_epoch"],
+    "data_epoch_lengths": ["030_year_epoch", "050_year_epoch"],
     # list of experiments: list[str]
-    "data_experiments": ["piControl", "historical", "rcp26", "rcp45", "rcp85", "ssp126", "ssp245", "ssp585"],
+    "data_experiments": ["historical", "rcp26", "rcp45", "rcp85", "ssp126", "ssp245", "ssp585"],
     # dictionary of observational datasets desired for each diagnostic: dict[str, list[str]]
     "data_observational_datasets": default_arguments["data_observational_datasets"],
     # list of projects: list[str]
     "data_projects": ["cmip5", "cmip6"],  # default_arguments["data_projects"],
-    # "data_projects": ["observations"],
     # minimum SMILE size: int[1, 100]
     "smile_minimum_size": 1,
     # list of rejected SMILEs: list[str]
     # "smile_rejected": default_arguments["smile_rejected"],
-    "smile_rejected": ["EC-EARTH"],
+    "smile_rejected": ["EC-EARTH", "MPI-ESM-LR"],
     # reject SMILE if piControl is not available (or too small): bool
     "smile_require_picontrol": False,
     #
@@ -163,7 +161,7 @@ default = {
 # ---------------------------------------------------------------------------------------------------------------------#
 # Main
 # ---------------------------------------------------------------------------------------------------------------------#
-def c01_create_ensemble_mean_time_series_plot(
+def c01_create_ensemble_mean_time_series_1d_plot(
         data_diagnostics1: list = None,
         data_diagnostics2: list = None,
         data_epoch_lengths: list = None,
@@ -245,7 +243,7 @@ def c01_create_ensemble_mean_time_series_plot(
                     list_exp = [k1 for k1 in list(d1.keys()) if dat in list(d1[k1].keys())]
                     list_ssp = [k1 for k1 in list_exp if k1[:3] in ["rcp", "ssp"]]
                     # delete datasets
-                    if "piControl" not in list_exp or "historical" not in list_exp:
+                    if ("piControl" not in list_exp and smile_require_picontrol) or "historical" not in list_exp:
                         for exp in list_exp:
                             del values_json[dia][dur][pro][exp][dat]
                         continue
@@ -371,14 +369,17 @@ def c01_create_ensemble_mean_time_series_plot(
                 dt = {}
                 for exp in list_experiments:
                     for dat in list(mean_json_exp1[dia][dur][siz][exp].keys()):
-                        if not check_dict_levels(mean_json_exp1, dia, dur, siz, "piControl", dat):
-                            print(dia, dur, siz, exp.ljust(10), dat.ljust(17), "missing piControl")
-                            continue
                         # arrays
                         da1 = mean_json_exp1[dia][dur][siz][exp][dat]
-                        da2 = mean_json_exp1[dia][dur][siz]["piControl"][dat]
                         # save
                         put_in_dict(dt, da1, exp, dat)
+                        if not check_dict_levels(mean_json_exp1, dia, dur, siz, "piControl", dat):
+                            if smile_require_picontrol:
+                                print(dia, dur, siz, exp.ljust(10), dat.ljust(17), "missing piControl")
+                            continue
+                        # arrays
+                        da2 = mean_json_exp1[dia][dur][siz]["piControl"][dat]
+                        # save
                         put_in_dict(dt, da2, "piControl-" + str(exp), dat)
                 # -- regroup datasets in a single array
                 for exp in list(dt.keys()):
@@ -404,4 +405,4 @@ def c01_create_ensemble_mean_time_series_plot(
 
 
 # call function
-c01_create_ensemble_mean_time_series_plot()
+c01_create_ensemble_mean_time_series_1d_plot()

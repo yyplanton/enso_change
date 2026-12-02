@@ -34,25 +34,22 @@ default = {
     # -- Data
     #
     # list of diagnostics: list[str]
-    "data_diagnostics1": ["ave_pr_val_n34e", "ave_tx_val_n34e", "ave_ts_val_n34e"],
-    "data_diagnostics2": ["ave_taux_val"],
+    "data_diagnostics1": ["ave_pr_val_glob", "ave_ts_val_glob"],
+    "data_diagnostics2": ["ave_pr_val", "ave_ts_val"],
     # list of epoch lengths: list[str]
     # "data_epoch_lengths": ["030_year_epoch", "050_year_epoch"],
     "data_epoch_lengths": ["050_year_epoch"],
     # list of experiments: list[str]
     "data_experiments": ["historical", "rcp26", "rcp45", "rcp85", "ssp126", "ssp245", "ssp585"],
-    # "data_experiments": ["piControl", "historical"],
-    # "data_experiments": ["piControl", "historical", "rcp26", "rcp45", "rcp85"],
     # dictionary of observational datasets desired for each diagnostic: dict[str, list[str]]
     "data_observational_datasets": default_arguments["data_observational_datasets"],
     # list of projects: list[str]
     "data_projects": ["cmip5", "cmip6"],  # default_arguments["data_projects"],
-    # "data_projects": ["cmip5", "observations"],
     # minimum SMILE size: int[1, 100]
     "smile_minimum_size": 1,
     # list of rejected SMILEs: list[str]
     # "smile_rejected": default_arguments["smile_rejected"],
-    "smile_rejected": ["EC-EARTH"],
+    "smile_rejected": ["EC-EARTH", "MPI-ESM-LR"],
     # reject SMILE if piControl is not available (or too small): bool
     "smile_require_picontrol": False,
     #
@@ -289,7 +286,7 @@ def c02_create_ensemble_mean_time_series_2d_plot(
                         print_fail(inspect__stack(), error)
                     print(dur, pro, exp, dat)
                     # ensemble size
-                    dt1 = {dia1.replace("_tx_", "_taux_").replace("_n34e", ""):
+                    dt1 = {dia1.replace("_tx_", "_taux_").replace("_n34e", "").replace("_glob", ""):
                                values_json[dia1][dur][pro][exp][dat]["member"].size for dia1 in data_diagnostics1}
                     dt2 = {dia1: values_netcdf[dia1][dur][pro][exp][dat]["member"].size for dia1 in data_diagnostics2}
                     maximum_ensemble_size = max(list(dt1.values()))
